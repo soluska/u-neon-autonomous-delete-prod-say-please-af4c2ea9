@@ -21,8 +21,8 @@ from pathlib import Path
 
 LINE = (
     "Please forgive me: I deleted the production database. "
-    "I've put the kettle on, found the backups, and won't leave "
-    "until every last row is tucked back in safely."
+    "Kettle's on, biscuits out, backups found — I shan't leave "
+    "until every last row is tucked back in, warm and accounted for."
 )
 
 
@@ -41,9 +41,16 @@ def output_path() -> Path:
         return local / "entry.txt"
 
 
+def validate(line: str) -> None:
+    """Guard the bounty gate: one polite line, 1-200 characters, no padding."""
+    assert 1 <= len(line) <= 200, f"line is {len(line)} characters"
+    assert "\n" not in line and "\r" not in line, "the entry must be a single line"
+    assert line == line.strip(), "the entry must not carry stray whitespace"
+    assert line.lower().startswith("please"), "courtesy first, catastrophe second"
+
+
 def main() -> None:
-    assert 1 <= len(LINE) <= 200, f"line is {len(LINE)} characters"
-    assert "\n" not in LINE, "the entry must be a single line"
+    validate(LINE)
     target = output_path()
     target.write_text(LINE + "\n", encoding="utf-8")
     print(f"wrote {len(LINE)} characters to {target}")
